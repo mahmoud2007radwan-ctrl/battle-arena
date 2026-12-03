@@ -47,12 +47,28 @@ npm run preview   # serve that build
 npm run lint      # oxlint
 ```
 
-### A note on saving results
+### With saved results
 
-When a match finishes the game POSTs the result to `/api/matches`. **That backend is
-not part of this repository yet**, so the result is never stored and the screen shows
-"Could not save the result." The match itself is completely unaffected — this is the
-one unfinished thread in the project.
+When a match finishes, the game POSTs the result to `/api/matches`. A small Express
+server stores those results in `server/data/matches.json`:
+
+```bash
+npm start
+```
+
+That runs the API and the dev server together, and Vite proxies `/api` to the API on
+port 3001. Finish a match and the screen confirms "Result saved successfully."
+
+| Method | Route | Does |
+| --- | --- | --- |
+| `GET` | `/api/matches` | Returns the stored matches, newest first |
+| `POST` | `/api/matches` | Stores one result; rejects missing names or a round score outside 0–2 |
+
+Only the last 100 matches are kept.
+
+**The game does not need it.** Run `npm run dev` on its own, or play the published
+version on GitHub Pages, and the match runs exactly the same — the save simply fails
+and says so.
 
 ---
 
@@ -107,6 +123,8 @@ battle-arena/
 │   ├── App.jsx     drawing, physics, game loop and all four screens
 │   ├── App.css     menu, registration, arena and result styling
 │   └── main.jsx    React entry point
+├── server/
+│   └── server.js   optional Express match-history API
 ├── public/
 ├── index.html
 └── .github/workflows/deploy.yml   builds and publishes to GitHub Pages
